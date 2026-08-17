@@ -102,11 +102,12 @@ func (s *MemoryStore) LoadFromFile(path string) error {
 		// 逐字段拷贝，与 Save / Get 的拷贝语义保持一致，
 		// 避免 map 直接持有反序列化产出的临时对象
 		m[l.Code] = &model.Link{
-			Code:       l.Code,
-			LongURL:    l.LongURL,
-			CreatedAt:  l.CreatedAt,
-			ExpiresAt:  l.ExpiresAt,
-			VisitCount: l.VisitCount,
+			Code:          l.Code,
+			LongURL:       l.LongURL,
+			CreatedAt:     l.CreatedAt,
+			ExpiresAt:     l.ExpiresAt,
+			VisitCount:    l.VisitCount,
+			LastVisitedAt: l.LastVisitedAt,
 		}
 	}
 	s.mu.Lock()
