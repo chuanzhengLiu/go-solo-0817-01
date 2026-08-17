@@ -176,16 +176,17 @@ func (h *Handler) redirect(w http.ResponseWriter, r *http.Request) {
 		writeError(w, errInternal())
 		return
 	}
+	// 过期短码先返回 410，被拒绝的访问不得产生任何统计或落盘
+	if link.Expired(time.Now()) {
+		writeError(w, &model.APIError{Code: "EXPIRED", Message: "short code has expired", Status: http.StatusGone})
+		return
+	}
 	if err := h.store.IncrementVisit(code); err != nil {
 		log.Printf("redirect: increment %q: %v", code, err)
 	}
 	// 计数落盘失败不应阻断跳转，记录日志即可
 	if err := h.store.Persist(h.dataPath); err != nil {
 		log.Printf("redirect: persist %q: %v", code, err)
-	}
-	if link.Expired(time.Now()) {
-		writeError(w, &model.APIError{Code: "EXPIRED", Message: "short code has expired", Status: http.StatusGone})
-		return
 	}
 	w.Header().Set("Location", link.LongURL)
 	w.WriteHeader(http.StatusFound)
